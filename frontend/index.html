@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Buddy — AI Learning Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1a2e;
+      --ink-soft: #4a4a6a;
+      --ink-ghost: #9898b8;
+      --paper: #fafaf8;
+      --paper-warm: #f5f3ee;
+      --paper-border: #e8e4dc;
+      --accent: #e85d3e;
+      --accent-soft: #fdf0ed;
+      --accent2: #3b7dd8;
+      --accent2-soft: #eef4fd;
+      --green: #2d9b6f;
+      --green-soft: #edf7f3;
+      --amber: #d4820a;
+      --amber-soft: #fdf5e6;
+      --radius: 12px;
+      --radius-sm: 6px;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* === HEADER === */
+    header {
+      background: var(--ink);
+      color: white;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .header-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+    }
+
+    /* === LAYOUT === */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    /* === HERO === */
+    .hero {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--ink-soft);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* === CARD === */
+    .card {
+      background: white;
+      border: 1px solid var(--paper-border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s ease both;
+      animation-delay: 0.1s;
+    }
+
+    .card-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-ghost);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--paper-border);
+    }
+
+    /* === FORM ELEMENTS === */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 160px;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 540px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--paper-border);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--paper);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232, 93, 62, 0.1);
+      background: white;
+    }
+
+    input[type="text"]::placeholder { color: var(--ink-ghost); }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%239898b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    /* === MODE TABS === */
+    .mode-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 480px) {
+      .mode-group { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .mode-btn {
+      padding: 0.6rem 0.5rem;
+      border: 1.5px solid var(--paper-border);
+      border-radius: var(--radius-sm);
+      background: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .mode-btn:hover { border-color: var(--ink-ghost); color: var(--ink); }
+
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .mode-icon { display: block; font-size: 1.1rem; margin-bottom: 3px; }
+
+    /* === SUBMIT BUTTON === */
+    .submit-btn {
+      width: 100%;
+      padding: 0.9rem 2rem;
+      background: var(--ink);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      letter-spacing: -0.01em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: #2d2d4e;
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:active:not(:disabled) { transform: translateY(0); }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .submit-btn .btn-arrow {
+      transition: transform 0.2s;
+    }
+    .submit-btn:hover:not(:disabled) .btn-arrow { transform: translateX(4px); }
+
+    /* === LEVEL BADGES === */
+    .level-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .level-badge {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .level-badge.beginner { background: var(--green-soft); color: var(--green); }
+    .level-badge.intermediate { background: var(--amber-soft); color: var(--amber); }
+    .level-badge.advanced { background: var(--accent2-soft); color: var(--accent2); }
+    .level-badge.expert { background: var(--accent-soft); color: var(--accent); }
+
+    /* === OUTPUT === */
+    .output-card {
+      background: white;
+      border: 1px solid var(--paper-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .output-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--paper-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--paper-warm);
+    }
+
+    .output-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+    }
+
+    .output-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .copy-btn {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      background: none;
+      border: 1px solid var(--paper-border);
+      padding: 4px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { border-color: var(--ink-ghost); color: var(--ink); }
+
+    .output-body {
+      padding: 1.75rem 2rem;
+      min-height: 120px;
+    }
+
+    /* === MARKDOWN RENDERING === */
+    .output-body h1, .output-body h2, .output-body h3 {
+      font-family: 'DM Serif Display', serif;
+      letter-spacing: -0.02em;
+      margin: 1.5rem 0 0.5rem;
+      color: var(--ink);
+    }
+    .output-body h1 { font-size: 1.6rem; }
+    .output-body h2 { font-size: 1.25rem; }
+    .output-body h3 { font-size: 1.05rem; }
+    .output-body p { margin-bottom: 0.9rem; color: var(--ink-soft); }
+    .output-body strong { color: var(--ink); font-weight: 600; }
+    .output-body em { font-style: italic; }
+    .output-body ul, .output-body ol { padding-left: 1.5rem; margin-bottom: 0.9rem; }
+    .output-body li { margin-bottom: 0.35rem; color: var(--ink-soft); }
+    .output-body blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 0.75rem 1rem;
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1rem 0;
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+    .output-body code {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85em;
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+    .output-body pre {
+      background: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    .output-body pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #e8e8f0;
+      font-size: 0.88rem;
+    }
+
+    /* === EMPTY / LOADING STATE === */
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--ink-ghost);
+    }
+
+    .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .empty-state p { font-size: 0.9rem; }
+
+    .loading-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-ghost);
+      font-size: 0.9rem;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .loading-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-ghost);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* === ERROR === */
+    .error-msg {
+      background: var(--accent-soft);
+      border: 1px solid rgba(232, 93, 62, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      color: var(--accent);
+      font-size: 0.9rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    /* === HISTORY === */
+    .history-strip {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .history-chip {
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      background: white;
+      border: 1px solid var(--paper-border);
+      border-radius: 20px;
+      cursor: pointer;
+      color: var(--ink-soft);
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+    .history-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === FOOTER === */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--ink-ghost);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--paper-border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    Study Buddy
+  </div>
+  <span class="header-tag">AI Learning Companion</span>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Learn anything,<br /><em>your way.</em></h1>
+    <p>An adaptive AI tutor that adjusts to your level — from curious beginner to seasoned expert.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Configure your session</div>
+
+    <div class="field-row">
+      <div>
+        <label for="topic">What do you want to study?</label>
+        <input type="text" id="topic" placeholder="e.g. recursion, photosynthesis, the French Revolution…" />
+      </div>
+      <div>
+        <label for="level">Your level</label>
+        <select id="level">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="expert">Expert</option>
+        </select>
+        <div class="level-badges">
+          <span class="level-badge beginner">Beginner</span>
+          <span class="level-badge intermediate">Intermediate</span>
+          <span class="level-badge advanced">Advanced</span>
+          <span class="level-badge expert">Expert</span>
+        </div>
+      </div>
+    </div>
+
+    <label style="margin-bottom: 8px;">What kind of help do you need?</label>
+    <div class="mode-group">
+      <button class="mode-btn active" data-mode="explain">
+        <span class="mode-icon">📖</span> Explain
+      </button>
+      <button class="mode-btn" data-mode="quiz">
+        <span class="mode-icon">🧠</span> Quiz Me
+      </button>
+      <button class="mode-btn" data-mode="summarize">
+        <span class="mode-icon">📝</span> Summarize
+      </button>
+      <button class="mode-btn" data-mode="examples">
+        <span class="mode-icon">💡</span> Examples
+      </button>
+    </div>
+
+    <button class="submit-btn" id="generateBtn">
+      <span>Generate response</span>
+      <span class="btn-arrow">→</span>
+    </button>
+  </div>
+
+  <div id="outputSection" style="display:none;">
+    <div class="output-card">
+      <div class="output-header">
+        <div class="output-meta">
+          <span class="output-dot"></span>
+          <span id="outputLabel">Study Buddy response</span>
+        </div>
+        <button class="copy-btn" id="copyBtn">Copy</button>
+      </div>
+      <div class="output-body" id="outputBody">
+        <div class="empty-state">
+          <span class="empty-icon">🎓</span>
+          <p>Your personalised explanation will appear here.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-strip" id="historyStrip"></div>
+  </div>
+
+</div>
+
+<footer>
+  Study Buddy — powered by Claude AI &nbsp;·&nbsp; Adaptive learning for every level
+</footer>
+
+<script>
+  const topicInput = document.getElementById('topic');
+  const levelSelect = document.getElementById('level');
+  const generateBtn = document.getElementById('generateBtn');
+  const outputSection = document.getElementById('outputSection');
+  const outputBody = document.getElementById('outputBody');
+  const outputLabel = document.getElementById('outputLabel');
+  const copyBtn = document.getElementById('copyBtn');
+  const historyStrip = document.getElementById('historyStrip');
+
+  let activeMode = 'explain';
+  let lastMarkdown = '';
+  let history = [];
+
+  // Mode buttons
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeMode = btn.dataset.mode;
+    });
+  });
+
+  // Level badge highlight
+  levelSelect.addEventListener('change', () => {
+    document.querySelectorAll('.level-badge').forEach(b => b.style.fontWeight = '');
+    const active = document.querySelector(`.level-badge.${levelSelect.value}`);
+    if (active) active.style.fontWeight = '700';
+  });
+
+  // Enter to generate
+  topicInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') generateBtn.click();
+  });
+
+  generateBtn.addEventListener('click', async () => {
+    const topic = topicInput.value.trim();
+    if (!topic) {
+      topicInput.focus();
+      topicInput.style.borderColor = 'var(--accent)';
+      setTimeout(() => topicInput.style.borderColor = '', 1500);
+      return;
+    }
+
+    const level = levelSelect.value;
+    const modeLabels = { explain: 'Explanation', quiz: 'Quiz', summarize: 'Summary', examples: 'Examples' };
+
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = `<span>Thinking…</span>`;
+    outputLabel.textContent = `${modeLabels[activeMode]} — ${topic} (${level})`;
+    outputSection.style.display = 'block';
+    outputBody.innerHTML = `
+      <div class="loading-indicator">
+        <span class="loading-dot"></span>
+        <span class="loading-dot"></span>
+        <span class="loading-dot"></span>
+        <span style="margin-left:6px">Crafting your ${activeMode}…</span>
+      </div>`;
+
+    try {
+      const res = await fetch('http://localhost:3000/api/study', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, level, mode: activeMode })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Something went wrong');
+
+      lastMarkdown = data.response;
+      outputBody.innerHTML = marked.parse(data.response);
+      outputBody.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+
+      addToHistory(topic, level, activeMode);
+
+    } catch (err) {
+      outputBody.innerHTML = `<div class="error-msg">⚠️ <span>${err.message}</span></div>`;
+    }
+
+    generateBtn.disabled = false;
+    generateBtn.innerHTML = `<span>Generate response</span><span class="btn-arrow">→</span>`;
+    outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Copy button
+  copyBtn.addEventListener('click', () => {
+    if (!lastMarkdown) return;
+    navigator.clipboard.writeText(lastMarkdown).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy', 2000);
+    });
+  });
+
+  // History chips
+  function addToHistory(topic, level, mode) {
+    history.unshift({ topic, level, mode });
+    if (history.length > 6) history.pop();
+    historyStrip.innerHTML = '';
+    const label = document.createElement('span');
+    label.style.cssText = 'font-size:0.75rem;color:var(--ink-ghost);align-self:center;padding:0 4px;';
+    label.textContent = 'Recent:';
+    historyStrip.appendChild(label);
+    history.forEach(h => {
+      const chip = document.createElement('button');
+      chip.className = 'history-chip';
+      chip.textContent = h.topic;
+      chip.title = `${h.mode} · ${h.level}`;
+      chip.addEventListener('click', () => {
+        topicInput.value = h.topic;
+        levelSelect.value = h.level;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === h.mode);
+        });
+        activeMode = h.mode;
+        generateBtn.click();
+      });
+      historyStrip.appendChild(chip);
+    });
+  }
+</script>
+</body>
+</html>
